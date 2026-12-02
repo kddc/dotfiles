@@ -15,7 +15,6 @@ fi
 path=(
   $HOME/.local/bin
   $HOME/.fzf/bin
-  $HOME/.atuin/bin
   $path
 )
 
@@ -23,91 +22,61 @@ path=(
 [[ -d "$HOME/Library/Application Support/JetBrains/Toolbox/scripts" ]] \
   && path+=("$HOME/Library/Application Support/JetBrains/Toolbox/scripts")
 
-# pnpm
-if [[ $OSTYPE == darwin* ]]; then export PNPM_HOME="$HOME/Library/pnpm"
-else export PNPM_HOME="$HOME/.local/share/pnpm"; fi
-[[ -d $PNPM_HOME ]] && path=($PNPM_HOME $path)
+# --- oh-my-zsh --------------------------------------------------------------
+# Liefert Keybindings, Completion, Ordner-Navigation und git-Aliases wie bisher.
+# Kein Theme – den Prompt macht starship (weiter unten).
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME=""
+DISABLE_AUTO_UPDATE="true"          # Updates über `dotfiles-update`
+ZSH_DISABLE_COMPFIX=true
+plugins=(git)
+[[ -r $ZSH/oh-my-zsh.sh ]] && source $ZSH/oh-my-zsh.sh
 
 # --- Basics -----------------------------------------------------------------
-export EDITOR=vim VISUAL=vim PAGER=less LESS='-R -i'
+export EDITOR=vim VISUAL=vim PAGER=less
 export LANG="${LANG:-en_US.UTF-8}"
 
 # Auf Linux-Servern den Hostnamen im Prompt zeigen (siehe starship.toml)
 [[ $OSTYPE == linux* ]] && export DOTFILES_SHOW_HOST=1
 
-# --- History ----------------------------------------------------------------
-# atuin übernimmt Ctrl+R; die normale zsh-History bleibt als Fallback.
-HISTFILE=~/.zsh_history
-HISTSIZE=50000
-SAVEHIST=50000
-setopt extended_history hist_ignore_all_dups hist_ignore_space \
-       hist_reduce_blanks share_history
+# --- Deine bisherigen Einstellungen (1:1 aus der alten .zshrc) --------------
+autoload -U zmv
+unsetopt cshjunkiequotes
+setopt histignoredups
+setopt histignorespace
+setopt interactivecomments
+setopt noclobber
+setopt extendedglob
 
-# --- Optionen ---------------------------------------------------------------
-setopt interactive_comments    # Kommentare in der Kommandozeile
-setopt no_clobber              # `>` überschreibt keine Dateien (`>|` erzwingt)
-setopt extended_glob
-setopt auto_cd                 # `..` statt `cd ..`
-setopt auto_pushd pushd_ignore_dups pushd_silent
-setopt no_beep
-
-# --- Keybindings (Emacs-Modus) ----------------------------------------------
+bindkey '^I' complete-word
+WORDCHARS='*?_-.[]~=&;!#$%^(){}<>'
 bindkey -e
-WORDCHARS='*?_-.[]~=&;!#$%^(){}<>'   # Ctrl+W / Alt+⌫ stoppen an `/`
-
-autoload -Uz up-line-or-beginning-search down-line-or-beginning-search edit-command-line
-zle -N up-line-or-beginning-search
-zle -N down-line-or-beginning-search
-zle -N edit-command-line
-
-bindkey '^[[A' up-line-or-beginning-search     # ↑ sucht nach Präfix
-bindkey '^[OA' up-line-or-beginning-search
-bindkey '^[[B' down-line-or-beginning-search   # ↓
-bindkey '^[OB' down-line-or-beginning-search
-bindkey '^[[H' beginning-of-line  '^[[1~' beginning-of-line
-bindkey '^[[F' end-of-line        '^[[4~' end-of-line
+bindkey '^?' backward-delete-char
+bindkey '^[[1~' beginning-of-line
+bindkey '^[[5~' up-line-or-history
 bindkey '^[[3~' delete-char
-bindkey '^[[1;3D' backward-word  '^[b' backward-word    # ⌥←
-bindkey '^[[1;3C' forward-word   '^[f' forward-word     # ⌥→
-bindkey '^X^E' edit-command-line                         # Zeile in $EDITOR
+bindkey '^[[4~' end-of-line
+bindkey '^[[6~' down-line-or-history
+bindkey '^[[A' up-line-or-search
+bindkey '^[[D' backward-char
+bindkey '^[[B' down-line-or-search
+bindkey '^[[C' forward-char
+bindkey '^[[1;3D' backward-word   # ⌥←
+bindkey '^[[1;3C' forward-word    # ⌥→
 
-# --- Completion -------------------------------------------------------------
-autoload -Uz compinit
-mkdir -p ~/.cache/zsh
-if [[ -n ~/.cache/zsh/zcompdump(#qN.mh+24) || ! -e ~/.cache/zsh/zcompdump ]]; then
-  compinit -d ~/.cache/zsh/zcompdump
-else
-  compinit -C -d ~/.cache/zsh/zcompdump      # max. 1x täglich neu aufbauen
-fi
-
-zstyle ':completion:*' menu select
-zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
-zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
-zstyle ':completion:*' group-name ''
-zstyle ':completion:*:descriptions' format '%F{yellow}%d%f'
-zstyle ':completion:*:warnings' format '%F{red}keine Treffer für: %d%f'
-zstyle ':completion:*' use-cache on
-zstyle ':completion:*' cache-path ~/.cache/zsh/compcache
-zstyle ':completion:*' special-dirs true
-zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=36=31'
-
-# --- Farben -----------------------------------------------------------------
-if [[ $OSTYPE == darwin* ]]; then
-  export CLICOLOR=1
-else
-  alias ls='ls --color=auto'
-fi
-alias grep='grep --color=auto'
+# Nur Befehle in die History, die es auch gibt (keine Tippfehler)
+zshaddhistory() { whence ${${(z)1}[1]} >| /dev/null || return 1 }
 
 # --- Aliases ----------------------------------------------------------------
 [[ -r ~/.zsh_aliases ]] && source ~/.zsh_aliases
 
 # --- Tools ------------------------------------------------------------------
-(( $+commands[fzf] ))      && source <(fzf --zsh)              # Ctrl+T Dateien, Alt+C cd
-(( $+commands[atuin] ))    && eval "$(atuin init zsh --disable-up-arrow)"   # Ctrl+R
+if (( $+commands[fzf] )); then
+  source <(fzf --zsh)               # Ctrl+R History, Ctrl+T Dateien
+  bindkey '^G' fzf-cd-widget        # Ctrl+G Ordner springen
+fi
 (( $+commands[zoxide] ))   && eval "$(zoxide init zsh)"        # z <teil-des-pfads>
 (( $+commands[fnm] ))      && eval "$(fnm env --use-on-cd --shell zsh)"
-(( $+commands[mise] ))     && eval "$(mise activate zsh)"
 (( $+commands[starship] )) && eval "$(starship init zsh)"
 
 # --- Plugins (Syntax-Highlighting muss zuletzt geladen werden) --------------

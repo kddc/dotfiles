@@ -20,7 +20,8 @@ install_macos() {
     warn "Homebrew fehlt — zuerst installieren: https://brew.sh"; exit 1
   fi
   info "brew bundle"
-  brew bundle --file="$DOTFILES/Brewfile"
+  # Bei Fehlern weitermachen, damit die Symlinks trotzdem gesetzt werden
+  brew bundle --file="$DOTFILES/Brewfile" || warn "brew bundle mit Fehlern — Ausgabe oben prüfen"
 }
 
 # Neueste Release-Binary von GitHub nach ~/.local/bin
@@ -51,7 +52,6 @@ install_linux() {
   mkdir -p "$HOME/.local/bin" "$HOME/.local/share/zsh/plugins"
 
   info "starship";  gh_binary starship/starship "starship-$arch-unknown-linux-musl.tar.gz" starship
-  info "atuin";     gh_binary atuinsh/atuin "atuin-$arch-unknown-linux-gnu.tar.gz" atuin
   info "fnm"
   local fnm_asset="fnm-linux.zip" tmp
   [[ $arch == aarch64 ]] && fnm_asset="fnm-arm64.zip"
@@ -91,23 +91,30 @@ link() {  # <pfad-im-repo> <ziel>
 }
 
 cleanup_legacy() {
-  # Reste des alten Setups (oh-my-zsh als Submodule, .zsh_autocomp)
+  # Reste des alten Setups: Links ins Repo (oh-my-zsh-Submodule, .zsh_autocomp)
   local f
   for f in "$HOME/.oh-my-zsh" "$HOME/.zsh_autocomp"; do
     if [[ -L "$f" ]]; then rm "$f"; info "Alter Link entfernt: $f"; fi
   done
 }
 
+install_common() {
+  # oh-my-zsh (nur als Basis für Keybindings/Completion/git-Aliases, Prompt macht starship)
+  info "oh-my-zsh"
+  git_sync https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
+}
+
 # --- Los -------------------------------------------------------------------
+cleanup_legacy
 if ! $LINKS_ONLY; then
   case "$(uname -s)" in
     Darwin) install_macos ;;
     Linux)  install_linux ;;
     *)      warn "Unbekanntes OS — überspringe Tool-Installation" ;;
   esac
+  install_common
 fi
 
-cleanup_legacy
 link .zshrc                   "$HOME/.zshrc"
 link .zsh_aliases             "$HOME/.zsh_aliases"
 link .gitconfig               "$HOME/.gitconfig"
@@ -115,6 +122,5 @@ link .gitignore_global        "$HOME/.gitignore_global"
 link .vimrc                   "$HOME/.vimrc"
 link .vim                     "$HOME/.vim"
 link .config/starship.toml    "$HOME/.config/starship.toml"
-link .config/atuin/config.toml "$HOME/.config/atuin/config.toml"
 
 info "Fertig. Neue Shell starten: exec zsh"

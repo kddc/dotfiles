@@ -1,7 +1,7 @@
-# Git <3
+# Git aliases <3  (zusätzlich zu den oh-my-zsh git-Aliases)
 alias gpl='git pull'
 alias gps='git push'
-alias gst='git status -sb'
+alias gst='git status'
 alias gci='git commit'
 alias gca='git commit -a'
 alias gdf='git diff'
@@ -10,16 +10,12 @@ alias gad='git add'
 alias gap='git add --patch'
 alias gri='git rebase -i'
 alias grh='git reset HEAD'
-alias gsw='git switch'
-alias glg='git lg'
 
-# Navigation
-alias ..='cd ..'
-alias ...='cd ../..'
-alias ll='ls -lAh'
+# mac related
+alias chromeunsafe='open -a Google\ Chrome --args --disable-web-security'
 
-# Suchen
-alias f='find . -type f -name'
+# Other helpful
+alias f="find . -type f -name"
 
 # Dotfiles aktualisieren (Repo ziehen + Links/Tools nachziehen)
 alias dotfiles-update='git -C "$DOTFILES" pull --rebase && "$DOTFILES/install.sh"'

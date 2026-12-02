@@ -5,10 +5,9 @@ Alles lebt in der Shell, nicht im Terminal – deshalb sieht es überall gleich 
 
 | Was | Wofür |
 |---|---|
-| **zsh** (ohne oh-my-zsh) | schlanke `.zshrc`, startet schnell |
+| **zsh + oh-my-zsh** (ohne Theme) | Keybindings, Tab-Completion, Ordner-Navigation und git-Aliases wie gewohnt |
 | **starship** | Prompt: Host (auf Servern), Pfad, Branch, Git-Status, +/- Zeilen, Node-Version, Laufzeit |
-| **atuin** | `Ctrl+R` – durchsuchbare History mit Filter nach Verzeichnis/Host |
-| **fzf** | `Ctrl+T` Datei einfügen, `Alt+C` in Ordner springen |
+| **fzf** | `Ctrl+R` History-Suche, `Ctrl+T` Datei einfügen, `Ctrl+G` in Ordner springen |
 | **fnm** | Node-Versionen pro Projekt (`.nvmrc` / `.node-version`), wechselt automatisch beim `cd` |
 | **zoxide** | `z pladsly` springt in den meistbesuchten passenden Ordner |
 | **zsh-autosuggestions** | grauer Vorschlag aus der History, `→` übernimmt |
@@ -21,7 +20,6 @@ Alles lebt in der Shell, nicht im Terminal – deshalb sieht es überall gleich 
 .gitignore_global         → ~/.gitignore_global
 .vimrc, .vim/             → ~/.vimrc, ~/.vim
 .config/starship.toml     → ~/.config/starship.toml
-.config/atuin/config.toml → ~/.config/atuin/config.toml
 Brewfile                  Mac-Pakete
 other/                    iTerm-Farbschema (Monokai)
 install.sh                installiert Tools + setzt Symlinks
@@ -44,8 +42,8 @@ git clone git@github.com:kddc/dotfiles.git ~/.dotfiles
 ~/.dotfiles/install.sh
 ```
 
-Das Script sichert vorhandene Dateien nach `~/.dotfiles-backup/<datum>/` und räumt alte Links
-(`~/.oh-my-zsh`, `~/.zsh_autocomp`) weg.
+Das Script sichert vorhandene Dateien nach `~/.dotfiles-backup/<datum>/`, ersetzt den alten
+oh-my-zsh-Submodule-Link durch einen normalen Clone in `~/.oh-my-zsh` und räumt `~/.zsh_autocomp` weg.
 
 **Alte Pfade übernehmen:** Die alte `.zshrc` hatte conda, Android SDK, OpenJDK, Python 3.12 usw.
 Was davon noch gebraucht wird, kommt in `~/.zshrc.local` – das alte File liegt im Backup-Ordner. Beispiel:
@@ -62,11 +60,8 @@ Dann `exec zsh`.
 
 1. **Schrift:** Settings → Profiles → Text → Font → *JetBrainsMono Nerd Font* (13–14 pt).
    Ohne Nerd Font erscheinen statt Branch-/Node-Icons Kästchen.
-2. **Wortweise springen mit ⌥←/⌥→:** Profiles → Keys → Key Mappings → Presets → *Natural Text Editing*.
-3. **Alt-Taste für fzf (`Alt+C`):** Profiles → Keys → General → **Right** Option key → *Esc+*.
-   Die *linke* Option-Taste auf *Normal* lassen, sonst gehen auf dem deutschen Layout `@ { } [ ] |` kaputt.
-4. **Farben (optional):** Profiles → Colors → Color Presets → Import → `other/iterm_monokai.itermcolors`.
-5. **iTerm-Settings versionieren (optional):** Settings → General → Settings →
+2. **Farben (optional):** Profiles → Colors → Color Presets → Import → `other/iterm_monokai.itermcolors`.
+3. **iTerm-Settings versionieren (optional):** Settings → General → Settings →
    *Load settings from a custom folder* → `~/.dotfiles/iterm`.
 
 ---
@@ -83,7 +78,7 @@ git clone https://github.com/kddc/dotfiles.git ~/.dotfiles   # oder git@…, fal
 ~/.dotfiles/install.sh
 ```
 
-Das Script installiert per apt `zsh git git-lfs curl vim zoxide unzip`, holt starship, atuin und fnm als aktuelle
+Das Script installiert per apt `zsh git git-lfs curl vim zoxide unzip`, holt starship und fnm als aktuelle
 Binaries nach `~/.local/bin`, fzf und die zsh-Plugins per Git und stellt die Login-Shell auf zsh um
 (fragt einmal nach deinem Passwort).
 
@@ -124,7 +119,8 @@ echo 24 > .nvmrc
 ```
 
 Beim `cd` ins Projekt wechselt fnm automatisch (und fragt, falls die Version fehlt).
-pnpm kommt auf dem Mac per Homebrew; auf Linux mit Node 24 per `corepack enable pnpm`.
+pnpm über Corepack (in Node 24 enthalten), auf Mac und Linux gleich: `corepack enable pnpm`.
+Nicht per Homebrew installieren – das zieht ein eigenes Node mit, das fnm in die Quere kommt.
 
 **Umstieg vom alten Brew-Node:** `brew uninstall node@22 && brew autoremove`.
 
@@ -134,22 +130,20 @@ pnpm kommt auf dem Mac per Homebrew; auf Linux mit Node 24 per `corepack enable 
 
 | Taste / Befehl | Funktion |
 |---|---|
-| `Ctrl+R` | History durchsuchen (atuin). Erneut `Ctrl+R` im Fenster: Filter global → Host → Session → Verzeichnis. `Enter` übernimmt zum Editieren, `Tab` auch |
+| `Ctrl+R` | History durchsuchen (fzf) |
 | `↑` / `↓` | History-Suche nach dem, was schon getippt ist |
 | `→` | grauen Vorschlag übernehmen |
 | `Ctrl+T` | Datei per fzf auswählen und einfügen |
-| `Alt+C` (rechte ⌥) | Unterordner per fzf auswählen und reinspringen |
+| `Ctrl+G` | Unterordner per fzf auswählen und reinspringen |
+| `⌥←` / `⌥→` | wortweise springen (iTerm und IntelliJ, ohne Extra-Einstellung) |
 | `z <teil>` | zoxide: z. B. `z plad` → `~/Projects/pladsly` |
 | `Ctrl+X Ctrl+E` | aktuelle Zeile in vim bearbeiten |
 | `..`, `...` | Ordner hoch |
 | `gst`, `gdf`, `gap`, `glg` … | Git-Aliases, siehe `.zsh_aliases` |
 | `git cleanup` | gemergte lokale Branches löschen |
 
-Ein Leerzeichen vor einem Befehl hält ihn aus der zsh-History raus. atuin filtert erkennbare
-Secrets (Tokens, Keys) automatisch.
+Ein Leerzeichen vor einem Befehl hält ihn aus der History raus.
 
-**Optional:** atuin kann die History zwischen Mac und pladsly-dev syncen – mit eigenem Server im
-Homelab (`sync_address` in `.config/atuin/config.toml`) oder dem gehosteten Dienst (`atuin register`).
 
 ---
 
@@ -168,6 +162,5 @@ Rechner `dotfiles-update` ausführen.
 
 - **Kästchen statt Icons:** Nerd Font im jeweiligen Terminal nicht gesetzt (iTerm bzw. IntelliJ-Client).
 - **IntelliJ-Terminal startet bash:** Backend neu starten (siehe 3.1) oder Shell-Pfad setzen.
-- **`Alt+C` tippt `ç`:** rechte Option-Taste in iTerm auf *Esc+* stellen.
 - **Completion wirkt veraltet:** `rm ~/.cache/zsh/zcompdump && exec zsh`.
 - **Altes Setup zurück:** Dateien liegen in `~/.dotfiles-backup/<datum>/`.
