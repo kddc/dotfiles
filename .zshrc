@@ -95,3 +95,4 @@ for _f in ~/.zshrc.local ~/.app_config_vars ~/.local_zsh_aliases; do
   [[ -r $_f ]] && source $_f
 done
 unset _f
+[[ -r "$DOTFILES/zsh/custom.zsh" ]] && source "$DOTFILES/zsh/custom.zsh"

@@ -102,6 +102,11 @@ install_common() {
   # oh-my-zsh (nur als Basis für Keybindings/Completion/git-Aliases, Prompt macht starship)
   info "oh-my-zsh"
   git_sync https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
+  # Markieren mit Shift auf der Kommandozeile (geladen in zsh/custom.zsh)
+  info "zsh-shift-select"
+  mkdir -p "$HOME/.local/share/zsh/plugins"
+  git_sync https://github.com/jirutka/zsh-shift-select.git \
+    "$HOME/.local/share/zsh/plugins/zsh-shift-select"
 }
 
 # --- Los -------------------------------------------------------------------

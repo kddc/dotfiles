@@ -126,7 +126,37 @@ Nicht per Homebrew installieren – das zieht ein eigenes Node mit, das fnm in d
 
 ---
 
-## 5. Im Alltag
+## 5. Editieren in der Kommandozeile
+
+Belegungen stehen in `zsh/custom.zsh` und gelten in iTerm, im IntelliJ-Terminal und auf pladsly-dev.
+
+| Taste | Funktion |
+|---|---|
+| `⌥←` / `⌥→` | Wort zurück/vor |
+| `⌘←` / `⌘→` | Zeilenanfang/-ende ¹ |
+| `⇧←` / `⇧→` | Zeichen markieren |
+| `⌥⇧←` / `⌥⇧→` | Wort markieren |
+| `⇧↑` / `⇧↓` | zeilenweise markieren |
+| Tippen / `⌫` bei Markierung | Markierung ersetzen / löschen |
+| `⌥⌫` | Wort löschen ¹ |
+| `⌘⌫` | bis Zeilenanfang löschen ¹ |
+| `⌘Z` | rückgängig ¹ |
+| `⇧↩` | Zeilenumbruch statt Ausführen ¹ – danach `↑`/`↓` zwischen den Zeilen |
+
+¹ braucht ein Key Mapping in iTerm: Settings → Profiles → Keys → Key Mappings → `+`, Action *Send Hex Code*:
+
+| Taste | Hex Code |
+|---|---|
+| `⌘←` | `0x01` |
+| `⌘→` | `0x05` |
+| `⌥⌫` | `0x17` |
+| `⌘⌫` | `0x15` |
+| `⌘Z` | `0x1f` |
+| `⇧↩` | `0x1b 0x0d` |
+
+---
+
+## 5b. Im Alltag
 
 | Taste / Befehl | Funktion |
 |---|---|
