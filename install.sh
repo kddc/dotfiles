@@ -40,18 +40,26 @@ install_linux() {
   local arch; arch="$(uname -m)"   # x86_64 | aarch64
 
   if command -v apt-get >/dev/null; then
-    info "apt: zsh git git-lfs curl vim zoxide"
+    info "apt: zsh git git-lfs curl vim zoxide unzip"
     sudo apt-get update -qq
     sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-      -o Dpkg::Options::=--force-confold zsh git git-lfs curl vim zoxide ca-certificates
+      -o Dpkg::Options::=--force-confold zsh git git-lfs curl vim zoxide unzip ca-certificates
   else
-    warn "Kein apt — bitte zsh, git, git-lfs, curl, vim und zoxide selbst installieren."
+    warn "Kein apt — bitte zsh, git, git-lfs, curl, vim, zoxide und unzip selbst installieren."
   fi
 
   mkdir -p "$HOME/.local/bin" "$HOME/.local/share/zsh/plugins"
 
   info "starship";  gh_binary starship/starship "starship-$arch-unknown-linux-musl.tar.gz" starship
   info "atuin";     gh_binary atuinsh/atuin "atuin-$arch-unknown-linux-gnu.tar.gz" atuin
+  info "fnm"
+  local fnm_asset="fnm-linux.zip" tmp
+  [[ $arch == aarch64 ]] && fnm_asset="fnm-arm64.zip"
+  tmp="$(mktemp -d)"
+  curl -fsSL "https://github.com/Schniz/fnm/releases/latest/download/$fnm_asset" -o "$tmp/fnm.zip"
+  unzip -q -o "$tmp/fnm.zip" -d "$tmp"
+  install -m 755 "$tmp/fnm" "$HOME/.local/bin/fnm"
+  rm -rf "$tmp"
   # fzf aus Git — die apt-Version ist für `fzf --zsh` meist zu alt
   info "fzf";       git_sync https://github.com/junegunn/fzf.git "$HOME/.fzf"
                     "$HOME/.fzf/install" --bin >/dev/null

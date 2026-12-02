@@ -9,6 +9,7 @@ Alles lebt in der Shell, nicht im Terminal – deshalb sieht es überall gleich 
 | **starship** | Prompt: Host (auf Servern), Pfad, Branch, Git-Status, +/- Zeilen, Node-Version, Laufzeit |
 | **atuin** | `Ctrl+R` – durchsuchbare History mit Filter nach Verzeichnis/Host |
 | **fzf** | `Ctrl+T` Datei einfügen, `Alt+C` in Ordner springen |
+| **fnm** | Node-Versionen pro Projekt (`.nvmrc` / `.node-version`), wechselt automatisch beim `cd` |
 | **zoxide** | `z pladsly` springt in den meistbesuchten passenden Ordner |
 | **zsh-autosuggestions** | grauer Vorschlag aus der History, `→` übernimmt |
 | **zsh-syntax-highlighting** | Befehle grün/rot, bevor du Enter drückst |
@@ -82,7 +83,7 @@ git clone https://github.com/kddc/dotfiles.git ~/.dotfiles   # oder git@…, fal
 ~/.dotfiles/install.sh
 ```
 
-Das Script installiert per apt `zsh git git-lfs curl vim zoxide`, holt starship und atuin als aktuelle
+Das Script installiert per apt `zsh git git-lfs curl vim zoxide unzip`, holt starship, atuin und fnm als aktuelle
 Binaries nach `~/.local/bin`, fzf und die zsh-Plugins per Git und stellt die Login-Shell auf zsh um
 (fragt einmal nach deinem Passwort).
 
@@ -107,7 +108,29 @@ Das Terminal der Remote-Session läuft auf pladsly-dev, also gilt dort alles aus
 
 ---
 
-## 4. Im Alltag
+## 4. Node mit fnm
+
+Node kommt nicht mehr über Homebrew (`node@22` usw.), sondern über fnm. Einmal pro Rechner:
+
+```sh
+fnm install 24
+fnm default 24
+```
+
+Im Projekt die Version festlegen und committen – dann nutzen Mac, pladsly-dev und CI dieselbe:
+
+```sh
+echo 24 > .nvmrc
+```
+
+Beim `cd` ins Projekt wechselt fnm automatisch (und fragt, falls die Version fehlt).
+pnpm kommt auf dem Mac per Homebrew; auf Linux mit Node 24 per `corepack enable pnpm`.
+
+**Umstieg vom alten Brew-Node:** `brew uninstall node@22 && brew autoremove`.
+
+---
+
+## 5. Im Alltag
 
 | Taste / Befehl | Funktion |
 |---|---|
@@ -130,7 +153,7 @@ Homelab (`sync_address` in `.config/atuin/config.toml`) oder dem gehosteten Dien
 
 ---
 
-## 5. Aktualisieren
+## 6. Aktualisieren
 
 ```sh
 dotfiles-update     # = git pull im Repo + install.sh (Mac: brew bundle, Linux: neueste Binaries)
@@ -141,7 +164,7 @@ Rechner `dotfiles-update` ausführen.
 
 ---
 
-## 6. Probleme
+## 7. Probleme
 
 - **Kästchen statt Icons:** Nerd Font im jeweiligen Terminal nicht gesetzt (iTerm bzw. IntelliJ-Client).
 - **IntelliJ-Terminal startet bash:** Backend neu starten (siehe 3.1) oder Shell-Pfad setzen.
