@@ -1,105 +1,62 @@
-filetype off
-set nocompatible               " be iMproved
-filetype off                   " required!
+set nocompatible
+filetype plugin indent on
+syntax on
 
-"execute pathogen#infect()
-
-if has("syntax")
-  syntax on
-endif
-
-" If using a dark background within the editing area and syntax highlighting
-" turn on this option as well
+" Farben
 set background=dark
+silent! colorscheme monokai
 
-" Color scheme
-" set t_Co=256
-"colorscheme base16-tomorrow
-"colorscheme solarized
-"let base16colorspace=256  " Access colors present in 256 colorspace
-
-colorscheme monokai
-
-" Display line numbers
+" Anzeige
 set number
-
-" Uncomment the following to have Vim jump to the last position when
-" reopening a file
-if has("autocmd")
-  au BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | exe "normal! g'\"" | endif
-endif
-
-" Uncomment the following to have Vim load indentation rules and plugins
-" according to the detected filetype.
-if has("autocmd")
-  filetype plugin indent on
-endif
-
-
-" The following are commented out as they cause vim to behave a lot
-" differently from regular Vi. They are highly recommended though.
-"set showcmd    " Show (partial) command in status line.
-set showmatch   " Show matching brackets.
-set ignorecase  " Do case insensitive matching
-set smartcase   " Do smart case matching
-set incsearch   " Incremental search
-set autowrite   " Automatically save before commands like :next and :make
-set mouse=a   " Enable mouse usage (all modes)
-
+set showmatch
+set showcmd
+set laststatus=2
+set title
+set encoding=utf-8
+set list
+set listchars=tab:▸\ ,eol:¬,trail:⋅,extends:❯,precedes:❮
+set showbreak=↪
 set textwidth=120
-
-" show a line if text is getting too long
-set colorcolumn=+1 " highlight column after 'textwidth'
-" set the color to a dark grey
+set colorcolumn=+1
 highlight ColorColumn ctermbg=234
+set statusline=%F%m%r%h%w\ [%Y]\ [%{&ff}]%=[%04l,%04v]\ [%p%%]\ [%L]
 
-set expandtab     "soft tabs
-set tabstop=2     "set tabstops
-set shiftwidth=2  "set shiftwidth
-set softtabstop=2 "delete this many spaces upon deleting soft tab
+" Trailing Whitespace rot markieren
+highlight WhitespaceEOL ctermbg=Red guibg=Red
+match WhitespaceEOL /\s\+$/
 
-" Refresh a file when modified from the outside
+" Suche
+set ignorecase smartcase incsearch hlsearch
+
+" Einrückung
+set expandtab tabstop=2 shiftwidth=2 softtabstop=2
+
+" Verhalten
+set mouse=a
 set autoread
+set autowrite
+set backspace=indent,eol,start
+set nobackup nowritebackup noswapfile
 
-" When vimrc is edited, reload it
-autocmd! bufwritepost vimrc source ~/.vim_runtime/vimrc
+" Persistentes Undo (außerhalb des Repos)
+if has('persistent_undo')
+  let s:undodir = expand('~/.local/state/vim/undo')
+  if !isdirectory(s:undodir) | call mkdir(s:undodir, 'p') | endif
+  let &undodir = s:undodir
+  set undofile
+endif
 
-set nobackup
-set nowb
-set noswapfile
+" Beim Öffnen an die letzte Position springen
+autocmd BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | exe "normal! g'\"" | endif
 
-" new lines
+" Mappings
+inoremap jj <Esc>
 nnoremap <C-J> m`o<Esc>``
 nnoremap <C-K> m`O<Esc>``
-
-inoremap jj <Esc>
+nnoremap j gj
+nnoremap k gk
 nnoremap <silent> n nzz
 nnoremap <silent> N Nzz
 nnoremap <silent> * *zz
 nnoremap <silent> # #zz
 nnoremap <silent> g* g*zz
-
-" show all linebreak chars.
-set list
-set listchars=tab:▸\ ,eol:¬,trail:⋅,extends:❯,precedes:❮
-set showbreak=↪
-
-" Better line movements
-nnoremap j gj
-nnoremap k gk
-
-" Trailing whitespaces
-highlight WhitespaceEOL ctermbg=Red guibg=Red
-match WhitespaceEOL /\s\+$/
-
-set hlsearch
-
-set nocompatible   " Disable vi-compatibility
-set laststatus=2   " Always show the statusline
-set encoding=utf-8 " Necessary to show unicode glyphs
-
-" useful statusline
-set statusline=%F%m%r%h%w\ [FORMAT=%{&ff}]\ [TYPE=%Y]\ [ASCII=\%03.3b]\ [HEX=\%02.2B]\ [POS=%04l,%04v][%p%%]\ [LEN=%L]
-set title
-
-filetype indent plugin on

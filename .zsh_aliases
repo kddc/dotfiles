@@ -1,7 +1,7 @@
-# Git aliases <3
+# Git <3
 alias gpl='git pull'
 alias gps='git push'
-alias gst='git status'
+alias gst='git status -sb'
 alias gci='git commit'
 alias gca='git commit -a'
 alias gdf='git diff'
@@ -10,21 +10,16 @@ alias gad='git add'
 alias gap='git add --patch'
 alias gri='git rebase -i'
 alias grh='git reset HEAD'
+alias gsw='git switch'
+alias glg='git lg'
 
-# General aliases
-alias be='bundle exec'
+# Navigation
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ll='ls -lAh'
 
-# mac related
-alias chromeunsafe='open -a Google\ Chrome --args --disable-web-security'
+# Suchen
+alias f='find . -type f -name'
 
-# Postgres
-alias pg-start='pg_ctl -D /usr/local/var/postgres -l /usr/local/var/postgres/server.log start'
-alias pg-stop='pg_ctl -D /usr/local/var/postgres stop -s -m fast'
-
-# Handy for zeitkit
-alias zlog="git log --all --author='Julian Tiemann' --reverse --format=%B --maxcount=80 | sed '/^$/d' |  sed 's/^/* /'"
-
-# Other helpful
-alias log-today="vim $(date +%Y-%m-%d).md"
-
-alias f="find . -type f -name"
+# Dotfiles aktualisieren (Repo ziehen + Links/Tools nachziehen)
+alias dotfiles-update='git -C "$DOTFILES" pull --rebase && "$DOTFILES/install.sh"'

@@ -1,37 +1,112 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Dotfiles installieren — macOS (Homebrew) und Debian/Ubuntu (apt).
+# Mehrfach ausführbar: bestehende Dateien werden nach ~/.dotfiles-backup/<zeit>/ verschoben.
+#
+#   ./install.sh               Tools installieren + Symlinks setzen
+#   ./install.sh --links-only  nur Symlinks setzen
+set -euo pipefail
 
-# init/setup all submodules
-git submodule init
-git submodule update
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+LINKS_ONLY=false
+[[ "${1:-}" == "--links-only" ]] && LINKS_ONLY=true
 
-# setting vars
-cd
-REPO=.dotfiles
-BASE_PATH=$(pwd)
-REPO_PATH=$BASE_PATH/$REPO
-FILES=( .gitconfig .gitignore_global .vim .vimrc .zsh_aliases .zsh_autocomp .zshrc .oh-my-zsh)
-BKP_DIR=dotfiles-backup
+info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[1;33m!!\033[0m  %s\n' "$*"; }
 
-# Create a backup dir.
-mkdir $BKP_DIR
-
-# replace existing files #
-for f in "${FILES[@]}"
-do
-  echo "taking care of $f ..."
-  if [ -e "$f" ]; then
-    echo "$f already exists, backing up..."
-    mv $f $BKP_DIR
+# --- Tools -----------------------------------------------------------------
+install_macos() {
+  if ! command -v brew >/dev/null; then
+    warn "Homebrew fehlt — zuerst installieren: https://brew.sh"; exit 1
   fi
-  echo "creating symlink for $f"
-  ln -sf $REPO_PATH/$f $f
-done
+  info "brew bundle"
+  brew bundle --file="$DOTFILES/Brewfile"
+}
 
-# Set empty app config var dir.
-touch .app_config_vars
+# Neueste Release-Binary von GitHub nach ~/.local/bin
+gh_binary() {  # <owner/repo> <asset-name> <binary>
+  local tmp; tmp="$(mktemp -d)"
+  curl -fsSL "https://github.com/$1/releases/latest/download/$2" | tar -xz -C "$tmp"
+  install -m 755 "$(find "$tmp" -type f -name "$3" | head -1)" "$HOME/.local/bin/$3"
+  rm -rf "$tmp"
+}
 
-# Aliases that should not be committed
-touch .local_zsh_aliases
+git_sync() {  # <url> <dir>
+  if [[ -d "$2/.git" ]]; then git -C "$2" pull -q --ff-only
+  else git clone -q --depth 1 "$1" "$2"; fi
+}
 
-# Don't forget to set zsh as shell. Restart
-# chsh -s /bin/zsh
+install_linux() {
+  local arch; arch="$(uname -m)"   # x86_64 | aarch64
+
+  if command -v apt-get >/dev/null; then
+    info "apt: zsh git git-lfs curl vim zoxide"
+    sudo apt-get update -qq
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+      -o Dpkg::Options::=--force-confold zsh git git-lfs curl vim zoxide ca-certificates
+  else
+    warn "Kein apt — bitte zsh, git, git-lfs, curl, vim und zoxide selbst installieren."
+  fi
+
+  mkdir -p "$HOME/.local/bin" "$HOME/.local/share/zsh/plugins"
+
+  info "starship";  gh_binary starship/starship "starship-$arch-unknown-linux-musl.tar.gz" starship
+  info "atuin";     gh_binary atuinsh/atuin "atuin-$arch-unknown-linux-gnu.tar.gz" atuin
+  # fzf aus Git — die apt-Version ist für `fzf --zsh` meist zu alt
+  info "fzf";       git_sync https://github.com/junegunn/fzf.git "$HOME/.fzf"
+                    "$HOME/.fzf/install" --bin >/dev/null
+
+  info "zsh-Plugins"
+  git_sync https://github.com/zsh-users/zsh-autosuggestions \
+    "$HOME/.local/share/zsh/plugins/zsh-autosuggestions"
+  git_sync https://github.com/zsh-users/zsh-syntax-highlighting \
+    "$HOME/.local/share/zsh/plugins/zsh-syntax-highlighting"
+
+  if [[ "$(basename "${SHELL:-}")" != "zsh" ]]; then
+    info "Login-Shell auf zsh umstellen (fragt nach deinem Passwort)"
+    chsh -s "$(command -v zsh)" || warn "chsh fehlgeschlagen — manuell: chsh -s $(command -v zsh)"
+  fi
+}
+
+# --- Symlinks --------------------------------------------------------------
+link() {  # <pfad-im-repo> <ziel>
+  local src="$DOTFILES/$1" dst="$2"
+  mkdir -p "$(dirname "$dst")"
+  [[ -L "$dst" && "$(readlink "$dst")" == "$src" ]] && return 0
+  if [[ -e "$dst" || -L "$dst" ]]; then
+    mkdir -p "$BACKUP"
+    mv "$dst" "$BACKUP/"
+    warn "Backup: $dst → $BACKUP/"
+  fi
+  ln -s "$src" "$dst"
+  info "Link: $dst"
+}
+
+cleanup_legacy() {
+  # Reste des alten Setups (oh-my-zsh als Submodule, .zsh_autocomp)
+  local f
+  for f in "$HOME/.oh-my-zsh" "$HOME/.zsh_autocomp"; do
+    if [[ -L "$f" ]]; then rm "$f"; info "Alter Link entfernt: $f"; fi
+  done
+}
+
+# --- Los -------------------------------------------------------------------
+if ! $LINKS_ONLY; then
+  case "$(uname -s)" in
+    Darwin) install_macos ;;
+    Linux)  install_linux ;;
+    *)      warn "Unbekanntes OS — überspringe Tool-Installation" ;;
+  esac
+fi
+
+cleanup_legacy
+link .zshrc                   "$HOME/.zshrc"
+link .zsh_aliases             "$HOME/.zsh_aliases"
+link .gitconfig               "$HOME/.gitconfig"
+link .gitignore_global        "$HOME/.gitignore_global"
+link .vimrc                   "$HOME/.vimrc"
+link .vim                     "$HOME/.vim"
+link .config/starship.toml    "$HOME/.config/starship.toml"
+link .config/atuin/config.toml "$HOME/.config/atuin/config.toml"
+
+info "Fertig. Neue Shell starten: exec zsh"
