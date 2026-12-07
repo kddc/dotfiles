@@ -120,6 +120,7 @@ if ! $LINKS_ONLY; then
   install_common
 fi
 
+link .zshenv                  "$HOME/.zshenv"
 link .zshrc                   "$HOME/.zshrc"
 link .zsh_aliases             "$HOME/.zsh_aliases"
 link .gitconfig               "$HOME/.gitconfig"
